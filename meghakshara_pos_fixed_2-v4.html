@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meghakshara Book Shop - POS &amp; Barcode System</title>
+  <style>
+    :root {
+      --bg: #eef5ee;
+      --card: #ffffff;
+      --ink: #162419;
+      --muted: #5a6d5e;
+      --line: #cfe0cf;
+      --green: #1e7a3d;
+      --green-dark: #145a2c;
+      --green-soft: #e7f5ea;
+      --gold: #f4c400;
+      --gold-dark: #d9ad00;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(20, 90, 44, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 16px 76px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green) 65%, #288d49 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-banner h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .hero-sub { margin-top: 5px; font-size: 13px; color: #e6f6ea; }
+    .hero-credit { margin-top: 3px; font-size: 12px; color: #ffe875; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    }
+
+    .status-badge {
+      background: var(--gold); color: #162419; font-weight: 800; font-size: 11px;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    .btn {
+      border: 1px solid var(--line); background: #ffffff; color: var(--ink);
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .btn:hover { background: #f3f9f3; }
+    .btn.cash-btn { background: #88e07b; color: #0e2a16; border-color: #6bc85e; font-weight: 800; }
+    .btn.lock-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; border-color: rgba(255, 255, 255, 0.45); }
+    .btn.primary { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+    .btn.gold { background: var(--gold); color: #162419; border-color: var(--gold-dark); font-weight: 800; }
+    .btn.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .tabs-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .tab-btn {
+      background: #ffffff; color: var(--ink); border: 1.5px solid var(--line);
+      border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tab-btn.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+
+    .lock-chip { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #dcfce7; color: #166534; }
+    .lock-chip.locked { background: #fee2e2; color: #991b1b; }
+
+    .pos-grid { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .pos-grid { grid-template-columns: 1fr; } }
+
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow); min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2.5px solid var(--gold); flex-wrap: wrap;
+    }
+
+    .card-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit; color: var(--ink); background: #ffffff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .cat-pill {
+      border: 1.5px solid var(--line); background: #ffffff; color: var(--ink);
+      border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+
+    .catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    @media (max-width: 1180px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .catalog-grid { grid-template-columns: 1fr; } }
+
+    .prod-card {
+      border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden;
+      background: #ffffff; display: flex; flex-direction: column; cursor: pointer;
+    }
+    .prod-thumb { position: relative; height: 126px; background: #f5f8f2; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stock-badge {
+      position: absolute; top: 8px; left: 8px; background: #ffffff; color: var(--green-dark);
+      border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800;
+    }
+    .info-btn {
+      position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, 0.95); color: var(--ink);
+      font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .prod-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .prod-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .prod-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px; }
+    .prod-price { font-size: 13px; font-weight: 800; color: var(--green-dark); }
+    .prod-cat { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    /* Responsive table wrapper + mobile card stacking for ALL tables */
+    .inv-table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th {
+      background: var(--green-soft); color: var(--green-dark); font-weight: 800;
+      text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data-table td { padding: 8px 10px; border-bottom: 1px solid #e5efe5; vertical-align: middle; }
+
+    @media (max-width: 768px) {
+      .inv-table-wrap { border: 0; background: transparent; overflow-x: visible; }
+      table.data-table thead { display: none; }
+      table.data-table, table.data-table tbody, table.data-table tr, table.data-table td { display: block; width: 100%; }
+      table.data-table tr {
+        background: #ffffff; border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 10px 14px; margin-bottom: 10px;
+      }
+      table.data-table td {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        padding: 6px 0; border-bottom: 1px dashed #e2e8f0; text-align: right;
+      }
+      table.data-table td:last-child { border-bottom: 0; padding-top: 10px; }
+      table.data-table td[data-label]::before {
+        content: attr(data-label); font-weight: 800; color: var(--green-dark); text-align: left; flex: 0 0 auto;
+      }
+    }
+
+    .inv-totals-box { background: var(--green-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+    .inv-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+    .inv-total-row.grand { margin-top: 8px; padding-top: 8px; border-top: 1.5px solid var(--line); font-size: 19px; font-weight: 900; color: var(--green-dark); }
+    .qty-mini { width: 56px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: center; font-weight: 700; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { background: var(--green-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 900; color: var(--green-dark); margin-top: 4px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #ffffff; border-radius: 16px; border: 2px solid var(--line); max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; }
+
+    .toast-bar {
+      position: fixed; bottom: 58px; right: 18px; background: var(--green-dark); color: #ffffff;
+      border-left: 4px solid var(--gold); border-radius: 10px; padding: 11px 16px; font-size: 13px;
+      font-weight: 700; z-index: 1200; display: none;
+    }
+
+    #cloud-sync-bar {
+      position: fixed; bottom: 12px; right: 12px; z-index: 9999; display: flex; align-items: center; gap: 8px;
+      background: #1b2e13; color: #f4f9e9; border: 1px solid #d4af37; border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    #cloud-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    #cloud-sync-dot.ok { background: #4ade80; }
+    #cloud-sync-dot.err { background: #f87171; }
+    #cloud-sync-btn { background: #d4af37; color: #1b2e13; border: none; border-radius: 999px; padding: 4px 10px; font-weight: 700; cursor: pointer; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="hero-banner">
+      <div>
+        <h1>Meghakshara Book Shop</h1>
+        <div class="hero-sub">Horana, Sri Lanka &bull; POS Billing &amp; Barcode System &bull; Tel: 0760674877 / 0342267007</div>
+        <div class="hero-credit">Made by Megha Theekshana &bull; Shared Phone &amp; PC Cloud DB</div>
+      </div>
+      <div class="hero-actions">
+        <div class="status-pill">
+          <span class="status-badge">OPEN</span>
+          <span>Closes 9:45 PM</span>
+          <span>|</span>
+          <span id="liveClock">--:--:-- PM</span>
+        </div>
+        <button id="fullscreenBtn" class="btn lock-btn" type="button">Full Screen</button>
+        <button id="lockTabsBtn" class="btn lock-btn" type="button">Lock Protected Tabs</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button id="tabCounterBtn" class="tab-btn active" type="button" data-tab="counter">Billing Counter</button>
+      <button id="tabDbBtn" class="tab-btn" type="button" data-tab="database">
+        Stock &amp; Barcode Database <span id="dbLockBadge" class="lock-chip locked">Locked</span>
+      </button>
+      <button id="tabSalesBtn" class="tab-btn" type="button" data-tab="sales">
+        Sales &amp; Profit Table <span id="salesLockBadge" class="lock-chip locked">Locked</span>
+      </button>
+    </nav>
+
+    <!-- Billing Counter -->
+    <section id="view-counter" class="pos-grid">
+      <div class="left-col">
+        <div class="card">
+          <div class="card-title-row"><h2 class="card-title">Scan or Select Item</h2></div>
+          <div class="field">
+            <label for="scanInput">Scan Barcode / Type Name</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="scanInput" list="itemDatalist" type="text" placeholder="8901001" style="flex:1;" />
+              <button id="openCameraScanBtn" class="btn gold" type="button" title="Scan barcode using phone camera" style="white-space:nowrap;padding:10px 12px;">📷 Scan</button>
+            </div>
+            <datalist id="itemDatalist"></datalist>
+          </div>
+          <div id="availStockText" class="muted" style="font-weight:700;margin-bottom:10px;">Available Stock: -</div>
+          <div class="grid-2">
+            <div class="field"><label for="unitPriceInput">Unit Price (LKR)</label><input id="unitPriceInput" type="number" step="0.01" /></div>
+            <div class="field"><label for="qtyInput">Quantity</label><input id="qtyInput" type="number" min="1" value="1" /></div>
+          </div>
+          <button id="addItemBtn" class="btn gold" type="button" style="width:100%;padding:12px;">+ Add Item</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Current Invoice</h2>
+            <div style="display:flex;gap:6px;">
+              <button id="holdBillBtn" class="btn sm" type="button">Hold Bill</button>
+              <button id="newBillBtn" class="btn sm danger" type="button">New Bill</button>
+            </div>
+          </div>
+          <div class="inv-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+              <tbody id="invoiceBody"></tbody>
+            </table>
+          </div>
+          <div class="inv-totals-box">
+            <div class="inv-total-row"><span>Subtotal:</span><span id="subtotalText">LKR 0.00</span></div>
+            <div class="inv-total-row"><label for="discountInput">Discount (%):</label><input id="discountInput" type="number" class="qty-mini" style="width:84px;" min="0" max="100" value="0" /></div>
+            <div class="inv-total-row"><label for="receivedCashInput">Received Cash (LKR):</label><input id="receivedCashInput" type="number" class="qty-mini" style="width:104px;" min="0" value="0" /></div>
+            <div class="inv-total-row grand"><span>Grand Total:</span><span id="grandTotalText">LKR 0.00</span></div>
+          </div>
+          <button id="savePrintBtn" class="btn primary" type="button" style="width:100%;padding:12px;">Save, Deduct Stock &amp; Sync</button>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Bookshop Catalog</h2>
+            <span id="catalogCountText" class="muted" style="font-weight:700;">0 items</span>
+          </div>
+          <div id="categoryPills" class="cat-pills"></div>
+          <div class="field"><input id="catalogSearchInput" type="text" placeholder="Search books, stationery, barcodes..." /></div>
+          <div id="catalogGrid" class="catalog-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stock & Barcode Database -->
+    <section id="view-database" class="card" style="display:none;">
+      <div class="card-title-row">
+        <h2 class="card-title">Stock &amp; Barcode Database</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="exportBackupBtn" class="btn sm primary" type="button">Backup JSON</button>
+          <button id="importBackupBtn" class="btn sm gold" type="button">Restore JSON</button>
+          <input id="importBackupFile" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="resetDemoItemsBtn" class="btn sm" type="button">Restore Defaults</button>
+        </div>
+      </div>
+
+      <form id="itemForm" style="margin-bottom:18px;background:#f8fbf8;border:1px solid var(--line);border-radius:12px;padding:14px;">
+        <input type="hidden" id="editItemId" />
+        <div class="grid-3">
+          <div class="field"><label for="dbBarcode">Barcode</label><input id="dbBarcode" type="text" required /></div>
+          <div class="field"><label for="dbName">Item Name</label><input id="dbName" type="text" required /></div>
+          <div class="field">
+            <label for="dbCategory">Category</label>
+            <select id="dbCategory">
+              <option>Novels</option><option>Textbooks</option><option>Notebooks</option>
+              <option>Stationery</option><option>Art &amp; Craft</option><option>Exam Prep</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label for="dbCost">Cost Price (LKR)</label><input id="dbCost" type="number" step="0.01" value="0" required /></div>
+          <div class="field"><label for="dbPrice">Selling Price (LKR)</label><input id="dbPrice" type="number" step="0.01" value="0" required /></div>
+          <div class="field"><label for="dbStock">Stock Qty</label><input id="dbStock" type="number" value="10" required /></div>
+        </div>
+        <button class="btn primary" type="submit">Save Item</button>
+        <button id="cancelEditBtn" class="btn" type="button" style="display:none;">Cancel Edit</button>
+      </form>
+
+      <div class="inv-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Photo</th><th>Barcode</th><th>Item</th><th>Category</th><th>Cost</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="dbTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sales & Profit Table -->
+    <section id="view-sales" class="card" style="display:none;">
+      <div class="card-title-row">
+        <h2 class="card-title">Sales &amp; Profit Table</h2>
+        <button id="clearSalesBtn" class="btn sm danger" type="button">Clear Sales Log</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div id="kpiRevenue" class="kpi-val">LKR 0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Estimated Profit</div><div id="kpiProfit" class="kpi-val">LKR 0.00</div></div>
+        <div class="kpi-card"><div class="kpi-label">Invoices Saved</div><div id="kpiCount" class="kpi-val">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Held Bills</div><div id="kpiHeld" class="kpi-val">0</div></div>
+      </div>
+      <div class="inv-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Invoice No</th><th>Date / Time</th><th>Customer</th><th>Total</th><th>Profit</th><th>Action</th></tr></thead>
+          <tbody id="salesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Password Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title-row">
+        <h3 class="card-title">Admin Password Required</h3>
+        <button id="closeAuthModalBtn" class="btn sm" type="button">X</button>
+      </div>
+      <p class="muted">Default password: <strong>admin</strong></p>
+      <form id="unlockForm">
+        <div class="field"><label for="unlockPasswordInput">Password</label><input id="unlockPasswordInput" type="password" required /></div>
+        <button class="btn primary" type="submit" style="width:100%;">Unlock</button>
+      </form>
+      <div id="authMessage" class="muted" style="margin-top:10px;color:var(--danger);font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- Camera Barcode Scanner Modal -->
+  <div id="cameraScannerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cameraScannerTitle">
+    <div class="modal-card">
+      <div class="card-title-row">
+        <h3 id="cameraScannerTitle" class="card-title">Camera Barcode Scanner</h3>
+        <button id="closeCameraScanBtn" class="btn sm" type="button">X</button>
+      </div>
+      <div style="position:relative;background:#0f172a;border-radius:12px;overflow:hidden;min-height:240px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;">
+        <video id="cameraVideo" playsinline autoplay muted style="width:100%;max-height:320px;object-fit:cover;display:block;"></video>
+        <div style="position:absolute;inset:22% 10%;border:2px solid var(--gold);border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.35);"></div>
+      </div>
+      <div id="cameraStatusText" class="muted" style="font-weight:700;margin-bottom:10px;text-align:center;">Point your camera at a barcode inside the gold box...</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="switchCameraBtn" class="btn sm" type="button">Switch Camera</button>
+        <button id="stopCameraScanBtn" class="btn sm danger" type="button" style="margin-left:auto;">Close Camera</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBar" class="toast-bar"></div>
+
+  <div id="cloud-sync-bar">
+    <span id="cloud-sync-dot"></span>
+    <span id="cloud-sync-status">Cloud Sync: Ready</span>
+    <button id="cloud-sync-btn" type="button">Sync Now</button>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEYS = {
+      items: 'meghakshara_pos_items_v1',
+      sales: 'meghakshara_pos_sales_v1',
+      held: 'meghakshara_pos_held_v1',
+      passHash: 'meghakshara_pos_admin_hash_v1',
+      invSeq: 'meghakshara_pos_inv_seq_v1'
+    };
+
+    const CATEGORIES = ['All', 'Novels', 'Textbooks', 'Notebooks', 'Stationery', 'Art & Craft', 'Exam Prep'];
+
+    function makeBookSvg(title, barcode, bg, fg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160">
+        <rect width="320" height="160" fill="${bg}"/>
+        <rect x="110" y="18" width="100" height="122" rx="8" fill="#ffffff" stroke="${fg}" stroke-width="4"/>
+        <text x="166" y="74" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="${fg}">${title.slice(0, 18)}</text>
+        <text x="166" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">${barcode}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_ITEMS = [
+      { id: '1', barcode: '8901001', name: 'Madol Doova', category: 'Novels', cost: 620, price: 850, stock: 24, image: makeBookSvg('Madol Doova', '8901001', '#e8f5ec', '#145a2c') },
+      { id: '2', barcode: '8901002', name: 'Atlas CR Book 160P', category: 'Notebooks', cost: 210, price: 290, stock: 40, image: makeBookSvg('Atlas CR 160P', '8901002', '#fef9e7', '#854d0e') },
+      { id: '3', barcode: '8901005', name: 'Blue Ballpoint Pen (Box)', category: 'Stationery', cost: 900, price: 1200, stock: 14, image: makeBookSvg('Blue Pen Box', '8901005', '#fef6e4', '#7c2d12') },
+      { id: '4', barcode: '8901006', name: 'A4 Photocopy Ream 80gsm', category: 'Stationery', cost: 1620, price: 1950, stock: 20, image: makeBookSvg('A4 Ream 80gsm', '8901006', '#fdf6e7', '#78350f') },
+      { id: '5', barcode: '8901007', name: 'Oil Pastels 24 Colors', category: 'Art & Craft', cost: 480, price: 680, stock: 22, image: makeBookSvg('Oil Pastels 24', '8901007', '#fae8ef', '#831843') },
+      { id: '6', barcode: '8901008', name: 'Grade 5 Scholarship Guide', category: 'Exam Prep', cost: 950, price: 1350, stock: 15, image: makeBookSvg('Grade 5 Guide', '8901008', '#e8f1fb', '#1e3a8a') }
+    ];
+
+    const byId = id => document.getElementById(id);
+    const escapeHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const fmtLkr = n => 'LKR ' + Number(n || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function loadJson(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback)); }
+      catch (_) { return JSON.parse(JSON.stringify(fallback)); }
+    }
+    function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
+
+    function showToast(msg) {
+      const el = byId('toastBar');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    let items = loadJson(STORAGE_KEYS.items, DEFAULT_ITEMS);
+    let sales = loadJson(STORAGE_KEYS.sales, []);
+    let heldBills = loadJson(STORAGE_KEYS.held, []);
+    let currentInvoice = [];
+    let selectedCategory = 'All';
+    let isAdminUnlocked = false;
+    let pendingTab = null;
+
+    async function sha256Hex(text) {
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (_) {}
+      }
+      return 'plain_' + String(text);
+    }
+
+    async function ensureDefaultPassword() {
+      if (!localStorage.getItem(STORAGE_KEYS.passHash)) {
+        localStorage.setItem(STORAGE_KEYS.passHash, await sha256Hex('admin'));
+      }
+    }
+
+    function updateLockBadges() {
+      ['dbLockBadge', 'salesLockBadge'].forEach(id => {
+        const el = byId(id);
+        el.textContent = isAdminUnlocked ? 'Unlocked' : 'Locked';
+        el.classList.toggle('locked', !isAdminUnlocked);
+      });
+    }
+
+    function switchTab(tab) {
+      if ((tab === 'database' || tab === 'sales') && !isAdminUnlocked) {
+        pendingTab = tab;
+        byId('authMessage').textContent = '';
+        byId('unlockPasswordInput').value = '';
+        byId('authModal').classList.add('open');
+        return;
+      }
+      byId('view-counter').style.display = tab === 'counter' ? 'grid' : 'none';
+      byId('view-database').style.display = tab === 'database' ? 'block' : 'none';
+      byId('view-sales').style.display = tab === 'sales' ? 'block' : 'none';
+      byId('tabCounterBtn').classList.toggle('active', tab === 'counter');
+      byId('tabDbBtn').classList.toggle('active', tab === 'database');
+      byId('tabSalesBtn').classList.toggle('active', tab === 'sales');
+      if (tab === 'database') renderDbTable();
+      if (tab === 'sales') renderSalesTab();
+    }
+
+    function renderCategories() {
+      byId('categoryPills').innerHTML = CATEGORIES.map(cat =>
+        `<button type="button" class="cat-pill ${selectedCategory === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+      ).join('');
+    }
+
+    function renderDatalist() {
+      byId('itemDatalist').innerHTML = items.map(it => `<option value="${escapeHtml(it.barcode)}">${escapeHtml(it.name)}</option>`).join('');
+    }
+
+    function renderCatalog() {
+      const q = (byId('catalogSearchInput').value || '').trim().toLowerCase();
+      const filtered = items.filter(it =>
+        (selectedCategory === 'All' || it.category === selectedCategory) &&
+        (!q || it.name.toLowerCase().includes(q) || it.barcode.toLowerCase().includes(q))
+      );
+      byId('catalogCountText').textContent = `${filtered.length} items`;
+      byId('catalogGrid').innerHTML = filtered.map(it => `
+        <article class="prod-card" data-prod-id="${escapeHtml(it.id)}">
+          <div class="prod-thumb">
+            <img src="${escapeHtml(it.image || '')}" alt="${escapeHtml(it.name)}" />
+            <span class="stock-badge">Stock: ${Number(it.stock)}</span>
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">${escapeHtml(it.name)}</div>
+            <div class="prod-meta"><span class="prod-price">${fmtLkr(it.price)}</span><span class="prod-cat">${escapeHtml(it.category)}</span></div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToInvoice(item, qty, overridePrice) {
+      if (!item) return showToast('Item not found.');
+      const q = Math.max(1, parseInt(qty, 10) || 1);
+      const price = Number.isFinite(overridePrice) && overridePrice >= 0 ? overridePrice : Number(item.price);
+      const existing = currentInvoice.find(r => r.id === item.id);
+      if (existing) { existing.qty += q; existing.price = price; }
+      else currentInvoice.push({ id: item.id, barcode: item.barcode, name: item.name, cost: Number(item.cost || 0), price, qty: q });
+      renderInvoice();
+    }
+
+    function renderInvoice() {
+      const tbody = byId('invoiceBody');
+      tbody.innerHTML = currentInvoice.length ? currentInvoice.map((r, idx) => `
+        <tr>
+          <td data-label="Item"><strong>${escapeHtml(r.name)}</strong></td>
+          <td data-label="Price">${Number(r.price).toFixed(2)}</td>
+          <td data-label="Qty"><input type="number" class="qty-mini" min="1" data-inv-qty="${idx}" value="${r.qty}" /></td>
+          <td data-label="Total"><strong>${(r.qty * r.price).toFixed(2)}</strong></td>
+          <td data-label="Action"><button type="button" class="btn sm danger" data-inv-del="${idx}">X</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">No items in invoice yet.</td></tr>`;
+
+      const subtotal = currentInvoice.reduce((s, r) => s + r.qty * r.price, 0);
+      const disc = Math.min(100, Math.max(0, Number(byId('discountInput').value || 0)));
+      byId('subtotalText').textContent = fmtLkr(subtotal);
+      byId('grandTotalText').textContent = fmtLkr(subtotal * (1 - disc / 100));
+    }
+
+    function renderDbTable() {
+      byId('dbTableBody').innerHTML = items.map(it => `
+        <tr>
+          <td data-label="Photo"><img src="${escapeHtml(it.image || '')}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px;" /></td>
+          <td data-label="Barcode">${escapeHtml(it.barcode)}</td>
+          <td data-label="Item"><strong>${escapeHtml(it.name)}</strong></td>
+          <td data-label="Category">${escapeHtml(it.category)}</td>
+          <td data-label="Cost">${Number(it.cost).toFixed(2)}</td>
+          <td data-label="Price">${Number(it.price).toFixed(2)}</td>
+          <td data-label="Stock">${Number(it.stock)}</td>
+          <td data-label="Actions">
+            <button type="button" class="btn sm" data-edit-id="${escapeHtml(it.id)}">Edit</button>
+            <button type="button" class="btn sm danger" data-del-id="${escapeHtml(it.id)}">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSalesTab() {
+      const rev = sales.reduce((s, x) => s + Number(x.grandTotal || 0), 0);
+      const prof = sales.reduce((s, x) => s + Number(x.profit || 0), 0);
+      byId('kpiRevenue').textContent = fmtLkr(rev);
+      byId('kpiProfit').textContent = fmtLkr(prof);
+      byId('kpiCount').textContent = String(sales.length);
+      byId('kpiHeld').textContent = String(heldBills.length);
+
+      byId('salesTableBody').innerHTML = sales.length ? sales.map(s => `
+        <tr>
+          <td data-label="Invoice No"><strong>${escapeHtml(s.invoiceNo)}</strong></td>
+          <td data-label="Date / Time">${escapeHtml(s.dateLabel)}</td>
+          <td data-label="Customer">${escapeHtml(s.customer)}</td>
+          <td data-label="Total">${fmtLkr(s.grandTotal)}</td>
+          <td data-label="Profit">${fmtLkr(s.profit)}</td>
+          <td data-label="Action"><button type="button" class="btn sm" onclick="alert('Invoice #${escapeHtml(s.invoiceNo)}')">View</button></td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px;">No invoices saved yet.</td></tr>`;
+    }
+
+    // Bindings
+    ['tabCounterBtn', 'tabDbBtn', 'tabSalesBtn'].forEach(id => byId(id).addEventListener('click', () => switchTab(byId(id).dataset.tab)));
+    byId('lockTabsBtn').addEventListener('click', () => { isAdminUnlocked = false; updateLockBadges(); switchTab('counter'); });
+    byId('closeAuthModalBtn').addEventListener('click', () => byId('authModal').classList.remove('open'));
+    byId('unlockForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await ensureDefaultPassword();
+      const h = await sha256Hex(byId('unlockPasswordInput').value || '');
+      if (h === localStorage.getItem(STORAGE_KEYS.passHash)) {
+        isAdminUnlocked = true; updateLockBadges(); byId('authModal').classList.remove('open');
+        switchTab(pendingTab || 'database');
+      } else { byId('authMessage').textContent = 'Wrong password (default: admin).'; }
+    });
+
+    byId('categoryPills').addEventListener('click', e => {
+      const p = e.target.closest('[data-cat]'); if (!p) return;
+      selectedCategory = p.dataset.cat; renderCategories(); renderCatalog();
+    });
+    byId('catalogSearchInput').addEventListener('input', renderCatalog);
+    byId('catalogGrid').addEventListener('click', e => {
+      const c = e.target.closest('[data-prod-id]'); if (!c) return;
+      const it = items.find(x => x.id === c.dataset.prodId);
+      if (it) { byId('scanInput').value = it.barcode; byId('unitPriceInput').value = Number(it.price).toFixed(2); addToInvoice(it, 1, Number(it.price)); }
+    });
+
+    byId('addItemBtn').addEventListener('click', () => {
+      const q = byId('scanInput').value.trim().toLowerCase();
+      const it = items.find(x => x.barcode.toLowerCase() === q || x.name.toLowerCase() === q);
+      addToInvoice(it, byId('qtyInput').value, byId('unitPriceInput').value ? Number(byId('unitPriceInput').value) : undefined);
+    });
+
+    byId('invoiceBody').addEventListener('input', e => {
+      const inp = e.target.closest('[data-inv-qty]'); if (!inp) return;
+      currentInvoice[Number(inp.dataset.invQty)].qty = Math.max(1, parseInt(inp.value, 10) || 1); renderInvoice();
+    });
+    byId('invoiceBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-inv-del]'); if (!btn) return;
+      currentInvoice.splice(Number(btn.dataset.invDel), 1); renderInvoice();
+    });
+    byId('discountInput').addEventListener('input', renderInvoice);
+    byId('newBillBtn').addEventListener('click', () => { currentInvoice = []; renderInvoice(); });
+    byId('holdBillBtn').addEventListener('click', () => {
+      if (!currentInvoice.length) return;
+      heldBills.push({ lines: currentInvoice.map(x => ({ ...x })), subtotal: currentInvoice.reduce((s, r) => s + r.qty * r.price, 0) });
+      saveJson(STORAGE_KEYS.held, heldBills); currentInvoice = []; renderInvoice(); showToast('Bill held & synced.');
+    });
+
+    byId('savePrintBtn').addEventListener('click', () => {
+      if (!currentInvoice.length) return showToast('Add items first.');
+      const subtotal = currentInvoice.reduce((s, r) => s + r.qty * r.price, 0);
+      const disc = Math.min(100, Math.max(0, Number(byId('discountInput').value || 0)));
+      const grandTotal = subtotal * (1 - disc / 100);
+      const costTotal = currentInvoice.reduce((s, r) => s + r.qty * (r.cost || 0), 0);
+      currentInvoice.forEach(line => {
+        const it = items.find(x => x.id === line.id);
+        if (it) it.stock = Math.max(0, Number(it.stock) - line.qty);
+      });
+      saveJson(STORAGE_KEYS.items, items);
+      const seq = (Number(localStorage.getItem(STORAGE_KEYS.invSeq) || 0)) + 1;
+      localStorage.setItem(STORAGE_KEYS.invSeq, String(seq));
+      const now = new Date();
+      sales.unshift({
+        invoiceNo: String(seq),
+        dateLabel: now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        customer: 'Walk-in Customer',
+        grandTotal,
+        profit: grandTotal - costTotal
+      });
+      saveJson(STORAGE_KEYS.sales, sales);
+      currentInvoice = []; renderInvoice(); renderCatalog(); renderDbTable(); renderSalesTab();
+      showToast('Saved, stock deducted & synced to cloud.');
+    });
+
+    byId('itemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = byId('editItemId').value;
+      const barcode = byId('dbBarcode').value.trim();
+      const name = byId('dbName').value.trim();
+      const category = byId('dbCategory').value;
+      const cost = Number(byId('dbCost').value || 0);
+      const price = Number(byId('dbPrice').value || 0);
+      const stock = parseInt(byId('dbStock').value, 10) || 0;
+      const image = makeBookSvg(name, barcode, '#e8f5ec', '#145a2c');
+      if (editId) {
+        const idx = items.findIndex(x => x.id === editId);
+        if (idx !== -1) items[idx] = { ...items[idx], barcode, name, category, cost, price, stock, image };
+      } else {
+        items.unshift({ id: String(Date.now()), barcode, name, category, cost, price, stock, image });
+      }
+      saveJson(STORAGE_KEYS.items, items);
+      byId('itemForm').reset(); byId('editItemId').value = ''; byId('cancelEditBtn').style.display = 'none';
+      renderDbTable(); renderCatalog(); renderDatalist(); showToast('Stock item saved & synced.');
+    });
+
+    byId('dbTableBody').addEventListener('click', e => {
+      const ed = e.target.closest('[data-edit-id]');
+      if (ed) {
+        const it = items.find(x => x.id === ed.dataset.editId); if (!it) return;
+        byId('editItemId').value = it.id; byId('dbBarcode').value = it.barcode; byId('dbName').value = it.name;
+        byId('dbCategory').value = it.category; byId('dbCost').value = it.cost; byId('dbPrice').value = it.price; byId('dbStock').value = it.stock;
+        byId('cancelEditBtn').style.display = 'inline-flex'; return;
+      }
+      const dl = e.target.closest('[data-del-id]');
+      if (dl) { items = items.filter(x => x.id !== dl.dataset.delId); saveJson(STORAGE_KEYS.items, items); renderDbTable(); renderCatalog(); showToast('Deleted & synced.'); }
+    });
+
+    byId('cancelEditBtn').addEventListener('click', () => { byId('itemForm').reset(); byId('editItemId').value = ''; byId('cancelEditBtn').style.display = 'none'; });
+    byId('resetDemoItemsBtn').addEventListener('click', () => { items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)); saveJson(STORAGE_KEYS.items, items); renderDbTable(); renderCatalog(); showToast('Defaults restored.'); });
+    byId('clearSalesBtn').addEventListener('click', () => { sales = []; saveJson(STORAGE_KEYS.sales, sales); renderSalesTab(); showToast('Sales cleared & synced.'); });
+    byId('fullscreenBtn').addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); });
+
+    byId('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ items, sales, heldBills }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'meghakshara-pos-backup.json'; a.click();
+    });
+    byId('importBackupBtn').addEventListener('click', () => byId('importBackupFile').click());
+    byId('importBackupFile').addEventListener('change', e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(String(r.result || '{}'));
+          if (Array.isArray(d.items)) { items = d.items; saveJson(STORAGE_KEYS.items, items); }
+          if (Array.isArray(d.sales)) { sales = d.sales; saveJson(STORAGE_KEYS.sales, sales); }
+          if (Array.isArray(d.heldBills)) { heldBills = d.heldBills; saveJson(STORAGE_KEYS.held, heldBills); }
+          renderDbTable(); renderCatalog(); renderSalesTab(); showToast('Backup restored & synced.');
+        } catch (_) { showToast('Invalid JSON.'); }
+      };
+      r.readAsText(f);
+    });
+
+    // Camera Barcode Scanner (with ZXing fallback for iOS/Safari or browsers without BarcodeDetector)
+    let cameraStream = null;
+    let cameraScanTimer = null;
+    let cameraFacing = 'environment';
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
+    let zxingLoaded = false;
+    let zxingLoading = false;
+    let zxingReader = null;
+
+    function playScanBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 1046;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 110);
+      } catch (_) {}
+    }
+
+    function loadZxingFallback() {
+      if (zxingLoaded && window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+        return Promise.resolve(true);
+      }
+      if (zxingLoading) return Promise.resolve(false);
+      zxingLoading = true;
+      return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+        s.async = true;
+        s.onload = () => { zxingLoaded = true; zxingLoading = false; resolve(true); };
+        s.onerror = () => { zxingLoading = false; resolve(false); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function stopCameraScanner() {
+      if (cameraScanTimer) {
+        clearInterval(cameraScanTimer);
+        cameraScanTimer = null;
+      }
+      if (zxingReader && typeof zxingReader.reset === 'function') {
+        try { zxingReader.reset(); } catch (_) {}
+        zxingReader = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const video = byId('cameraVideo');
+      if (video) video.srcObject = null;
+      byId('cameraScannerModal')?.classList.remove('open');
+    }
+
+    function handleScannedBarcode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === lastScannedCode && now - lastScannedAt < 1800) return;
+      lastScannedCode = code;
+      lastScannedAt = now;
+
+      playScanBeep();
+      byId('scanInput').value = code;
+      const match = items.find(it => it.barcode.toLowerCase() === code.toLowerCase());
+      if (match) {
+        byId('unitPriceInput').value = Number(match.price).toFixed(2);
+        addToInvoice(match, 1, Number(match.price));
+        stopCameraScanner();
+        showToast(`Scanned & added ${match.name}`);
+      } else {
+        byId('cameraStatusText').textContent = `Scanned "${code}" — not found in stock database.`;
+        showToast(`Barcode ${code} not found.`);
+      }
+    }
+
+    async function startCameraScanner() {
+      const modal = byId('cameraScannerModal');
+      const status = byId('cameraStatusText');
+      const video = byId('cameraVideo');
+      modal.classList.add('open');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Camera requires HTTPS or localhost (file:// is blocked by some phone browsers).';
+        return;
+      }
+
+      if (cameraScanTimer) { clearInterval(cameraScanTimer); cameraScanTimer = null; }
+      if (zxingReader && typeof zxingReader.reset === 'function') {
+        try { zxingReader.reset(); } catch (_) {}
+        zxingReader = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+
+      status.textContent = 'Opening camera...';
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: cameraFacing } },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        await video.play();
+      } catch (err) {
+        status.textContent = 'Camera permission denied or unavailable. Check browser camera settings.';
+        return;
+      }
+
+      if ('BarcodeDetector' in window) {
+        let detector;
+        try {
+          detector = new BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']
+          });
+        } catch (_) {
+          detector = new BarcodeDetector();
+        }
+        status.textContent = 'Point your camera at a barcode inside the gold box...';
+        cameraScanTimer = setInterval(async () => {
+          if (!video || video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              handleScannedBarcode(codes[0].rawValue);
+            }
+          } catch (_) {}
+        }, 280);
+        return;
+      }
+
+      status.textContent = 'Loading scanner library for this browser...';
+      const ok = await loadZxingFallback();
+      if (!ok || !window.ZXing || !window.ZXing.BrowserMultiFormatReader) {
+        status.textContent = 'Barcode scanner not supported here. Enter barcode manually or host over HTTPS.';
+        return;
+      }
+
+      try {
+        zxingReader = new window.ZXing.BrowserMultiFormatReader();
+        status.textContent = 'Point your camera at a barcode inside the gold box...';
+        zxingReader.decodeFromVideoElementContinuously(video, (result, err) => {
+          if (result && typeof result.getText === 'function') {
+            handleScannedBarcode(result.getText());
+          }
+        });
+      } catch (_) {
+        status.textContent = 'Could not start scanner. Enter barcode manually.';
+      }
+    }
+
+    byId('openCameraScanBtn')?.addEventListener('click', startCameraScanner);
+    byId('closeCameraScanBtn')?.addEventListener('click', stopCameraScanner);
+    byId('stopCameraScanBtn')?.addEventListener('click', stopCameraScanner);
+    byId('switchCameraBtn')?.addEventListener('click', () => {
+      cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+      startCameraScanner();
+    });
+    byId('cameraScannerModal')?.addEventListener('click', e => {
+      if (e.target === byId('cameraScannerModal')) stopCameraScanner();
+    });
+
+    function tick() { byId('liveClock').textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    ensureDefaultPassword(); tick(); setInterval(tick, 1000);
+    updateLockBadges(); renderCategories(); renderDatalist(); renderCatalog(); renderInvoice();
+  })();
+  </script>
+
+  <script>
+  (function () {
+    const SUPABASE_URL = "https://veeexdamcscngoxapjbn.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlZWV4ZGFtY3NjbmdveGFwamJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMDg5NDAsImV4cCI6MjExMzY4NDk0MH0.tLPBsOWnr2jkZIwYCUAJlpqYNYHhQDusurbHJ2TGh8s";
+    const SHOP_ID = "meghakshara-horana";
+    const TABLE = "pos_state";
+    const META_KEY = "__meghakshara_cloud_updated_at";
+
+    const statusEl = document.getElementById("cloud-sync-status");
+    const dotEl = document.getElementById("cloud-sync-dot");
+    const btnEl = document.getElementById("cloud-sync-btn");
+
+    let isApplyingCloud = false;
+    let lastRemoteUpdatedAt = "";
+
+    function setStatus(text, state) {
+      statusEl.textContent = text;
+      dotEl.className = state === "ok" ? "ok" : state === "err" ? "err" : "";
+    }
+
+    function getLocalSnapshot() {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k === META_KEY) continue;
+        data[k] = localStorage.getItem(k);
+      }
+      return data;
+    }
+
+    function applyCloudSnapshot(payload, updatedAt) {
+      if (!payload || typeof payload !== "object") return;
+      isApplyingCloud = true;
+      try {
+        Object.keys(payload).forEach(k => {
+          if (payload[k] !== null && payload[k] !== undefined) localStorage.setItem(k, payload[k]);
+        });
+        if (updatedAt) localStorage.setItem(META_KEY, updatedAt);
+      } finally { isApplyingCloud = false; }
+    }
+
+    async function pullFromCloud() {
+      const url = `${SUPABASE_URL}/rest/v1/${TABLE}?shop_id=eq.${encodeURIComponent(SHOP_ID)}&select=payload,updated_at`;
+      const res = await fetch(url, { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
+      if (!res.ok) throw new Error("Pull failed: " + res.status);
+      const rows = await res.json();
+      return rows.length ? rows[0] : null;
+    }
+
+    async function pushToCloud() {
+      const nowIso = new Date().toISOString();
+      const url = `${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=shop_id`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({ shop_id: SHOP_ID, payload: getLocalSnapshot(), updated_at: nowIso })
+      });
+      if (!res.ok) throw new Error("Push failed: " + res.status);
+      localStorage.setItem(META_KEY, nowIso);
+      return nowIso;
+    }
+
+    async function syncNow(reloadIfUpdated = true) {
+      try {
+        setStatus("Syncing...", "");
+        const remote = await pullFromCloud();
+        const localTime = localStorage.getItem(META_KEY) || "";
+        if (remote && remote.updated_at) {
+          lastRemoteUpdatedAt = remote.updated_at;
+          if (!localTime || new Date(remote.updated_at) > new Date(localTime)) {
+            applyCloudSnapshot(remote.payload, remote.updated_at);
+            setStatus("Synced (Cloud)", "ok");
+            if (reloadIfUpdated) { location.reload(); return; }
+          } else {
+            await pushToCloud();
+            setStatus("Synced (Saved)", "ok");
+          }
+        } else {
+          await pushToCloud();
+          setStatus("Synced (Saved)", "ok");
+        }
+      } catch (_) {
+        setStatus("Offline Mode", "err");
+      }
+    }
+
+    btnEl.addEventListener("click", () => syncNow(true));
+
+    let pushTimer = null;
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (k, v) {
+      origSetItem(k, v);
+      if (k === META_KEY || isApplyingCloud) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => {
+        pushToCloud().then(() => setStatus("Synced (Auto)", "ok")).catch(() => setStatus("Offline Mode", "err"));
+      }, 900);
+    };
+
+    syncNow(false);
+
+    setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const remote = await pullFromCloud();
+        if (!remote || !remote.updated_at) return;
+        const localTime = localStorage.getItem(META_KEY) || "";
+        if (remote.updated_at !== lastRemoteUpdatedAt && (!localTime || new Date(remote.updated_at) > new Date(localTime))) {
+          lastRemoteUpdatedAt = remote.updated_at;
+          applyCloudSnapshot(remote.payload, remote.updated_at);
+          const active = document.activeElement;
+          const typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+          if (!typing) location.reload();
+        }
+      } catch (_) {}
+    }, 12000);
+  })();
+  </script>
+</body>
+</html>
